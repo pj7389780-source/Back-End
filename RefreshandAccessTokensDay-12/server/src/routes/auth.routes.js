@@ -4,5 +4,5 @@ const router = Router();
 
 router.post("/register",createUserController)
 router.get("/me",authUserController)
-router.get("/refresh", regenerateTokenController);
+router.post("/refresh", regenerateTokenController);
 export default router;

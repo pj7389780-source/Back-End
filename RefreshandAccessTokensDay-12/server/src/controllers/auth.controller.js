@@ -41,8 +41,8 @@ export const createUserController = async (req, res) => {
 export const authUserController = async (req, res) => {
   const accessToken = req.headers.authorization;
   try {
-    if (!accessToken) {
-      res.status(404).json({
+    if (accessToken === 'null') {
+      res.status(401).json({
         message: "Expired or Invalid token",
       });
       return;
@@ -69,7 +69,7 @@ export const regenerateTokenController = async (req, res) => {
    if (user.refreshToken != refreshToken) {
      user.refreshToken = null;
      res.status(401).json({
-       message: "Invalid or expired Token",
+       message: "Invalid or expired Refresh Token",
      });
      return;
    }
