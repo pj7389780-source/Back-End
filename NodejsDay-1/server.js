@@ -1,10 +1,105 @@
-const http = require("http")
+// Mock Data Generator Script
+// Document count: 50
 
-const server = http.createServer((req,res)=>{
-    console.log("hellloo")
-    res.end("Hellooooo")
-})
+const { faker } = require("@faker-js/faker");
 
-server.listen(3000,()=>{
-    console.log("hello")
-})
+// Database and collection configuration - edit these to target a different location
+const DB_NAME = "snitch";
+const COLL_NAME = "products";
+
+// Connect to database
+use(DB_NAME);
+
+// Document generation function
+function generateDocument() {
+  return {
+    _id: new ObjectId(),
+    __v: faker.number.int(),
+    description: faker.lorem.sentence(),
+    images: Array.from({ length: 4 }, () =>
+      faker.image.url()
+    ),
+    price: {
+      amount: faker.number.float({
+        min: 0,
+        max: 10000,
+        fractionDigits: 2
+      }),
+      currency: faker.finance.currencyCode()
+    },
+    published: faker.datatype.boolean(),
+    seller: new ObjectId(),
+    sizes: Array.from({ length: 2 }, () => ({
+      _id: new ObjectId(),
+      size: faker.lorem.word(),
+      stock: faker.number.int({
+        min: 0,
+        max: 1000
+      })
+    })),
+    title: faker.commerce.productName()
+  };
+}
+
+const BATCH_SIZE = 1000; // Number of documents to insert per batch
+const TOTAL_DOCUMENTS = 50;
+const numBatches = Math.ceil(
+  TOTAL_DOCUMENTS / BATCH_SIZE
+);
+
+console.log(
+  `Starting mock data generation for ${DB_NAME}.${COLL_NAME}`
+);
+console.log(
+  `Total documents to generate: ${TOTAL_DOCUMENTS} documents`
+);
+console.log(
+  `Batch size: ${BATCH_SIZE} documents per batch`
+);
+
+const startTime = new Date();
+
+for (
+  let batchStart = 0;
+  batchStart < TOTAL_DOCUMENTS;
+  batchStart += BATCH_SIZE
+) {
+  const batchEnd = Math.min(
+    batchStart + BATCH_SIZE,
+    TOTAL_DOCUMENTS
+  );
+  const batchSize = batchEnd - batchStart;
+
+  console.log(
+    `Generating batch ${
+      Math.floor(batchStart / BATCH_SIZE) + 1
+    } of ${numBatches} (${batchSize} documents)...`
+  );
+
+  // Generate documents for this batch
+  const batchDocuments = [];
+  for (let i = 0; i < batchSize; i++) {
+    batchDocuments.push(generateDocument());
+  }
+
+  // Insert the batch
+  db.getCollection(COLL_NAME).insertMany(
+    batchDocuments
+  );
+
+  console.log(`Batch inserted successfully.`);
+}
+
+const endTime = new Date();
+const duration = (
+  (endTime - startTime) /
+  1000
+).toFixed(2);
+
+console.log(
+  `\n=== Mock Data Generation Complete ===`
+);
+console.log(`Total time: ${duration} seconds`);
+console.log(
+  `Collection: ${DB_NAME}.${COLL_NAME}`
+);
